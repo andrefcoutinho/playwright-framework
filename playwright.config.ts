@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const nodeMajorVersion = Number(process.versions.node.split('.')[0]);
+if (nodeMajorVersion !== 22) {
+  throw new Error(`Playwright tests require Node.js 22.x; current version is ${process.version}.`);
+}
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
