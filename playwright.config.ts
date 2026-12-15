@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { env } from './config/env';
 
 const nodeMajorVersion = Number(process.versions.node.split('.')[0]);
 if (nodeMajorVersion !== 22) {
@@ -26,9 +27,12 @@ export default defineConfig({
   workers: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
+  expect: {
+    timeout: env.timeoutMs,
+  },
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: env.baseUrl,
     trace: 'on-first-retry',
   },
 

@@ -1,0 +1,15 @@
+{
+  "name": "uat",
+  "baseUrl": "http://localhost:3001",
+  "user": {
+    "username": "rui",
+    "password": "viewer123",
+    "name": "Rui"
+  },
+  "db": {
+    "host": "localhost",
+    "port": 3306,
+    "database": "loja_uat"
+  },
+  "timeoutMs": 10000
+}

@@ -1,0 +1,15 @@
+{
+  "name": "qa",
+  "baseUrl": "http://localhost:3000",
+  "user": {
+    "username": "ana",
+    "password": "s3cret",
+    "name": "Ana"
+  },
+  "db": {
+    "host": "localhost",
+    "port": 3306,
+    "database": "loja"
+  },
+  "timeoutMs": 5000
+}
