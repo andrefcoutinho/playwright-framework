@@ -19,7 +19,11 @@ type Fixtures = {
   ordersApi: OrdersClient;
 };
 
-export const test = base.extend<Fixtures>({
+type WorkerFixtures = {
+  apiToken: string;
+};
+
+export const test = base.extend<Fixtures, WorkerFixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
@@ -35,8 +39,9 @@ export const test = base.extend<Fixtures>({
   orderDetailPage: async ({ page }, use) => {
     await use(new OrderDetailPage(page));
   },
-  api: async ({ playwright }, use) => {
+  apiToken: [async ({ playwright }, use) => {
     const anonymousApi = await playwright.request.newContext({ baseURL: env.baseUrl });
+    let token: string;
     try {
       const login = await anonymousApi.post('/api/login', {
         data: {
@@ -53,17 +58,21 @@ export const test = base.extend<Fixtures>({
         throw new Error('API login não devolveu um token válido.');
       }
 
-      const api = await playwright.request.newContext({
-        baseURL: env.baseUrl,
-        extraHTTPHeaders: { Authorization: `Bearer ${body.token}` },
-      });
-      try {
-        await use(api);
-      } finally {
-        await api.dispose();
-      }
+      token = body.token;
     } finally {
       await anonymousApi.dispose();
+    }
+    await use(token);
+  }, { scope: 'worker' }],
+  api: async ({ playwright, apiToken }, use) => {
+    const api = await playwright.request.newContext({
+      baseURL: env.baseUrl,
+      extraHTTPHeaders: { Authorization: `Bearer ${apiToken}` },
+    });
+    try {
+      await use(api);
+    } finally {
+      await api.dispose();
     }
   },
   ordersApi: async ({ api }, use) => {

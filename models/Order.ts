@@ -12,3 +12,5 @@ export interface Order {
 }
 
 export type NewOrder = Pick<Order, 'productId' | 'quantity'>;
+
+export type OrderPatch = Partial<NewOrder & Pick<Order, 'status'>>;

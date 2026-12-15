@@ -1,5 +1,5 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type { NewOrder, Order } from '../models/Order';
+import type { NewOrder, Order, OrderPatch } from '../models/Order';
 
 export class OrdersClient {
   constructor(private readonly api: APIRequestContext) {}
@@ -17,7 +17,15 @@ export class OrdersClient {
     return this.api.get(`/api/orders/${id}`);
   }
 
+  alterar(id: number, dados: OrderPatch): Promise<APIResponse> {
+    return this.api.patch(`/api/orders/${id}`, { data: dados });
+  }
+
   apagar(id: number): Promise<APIResponse> {
     return this.api.delete(`/api/orders/${id}`);
+  }
+
+  cancelar(id: number): Promise<APIResponse> {
+    return this.api.post(`/api/orders/${id}/cancel`);
   }
 }

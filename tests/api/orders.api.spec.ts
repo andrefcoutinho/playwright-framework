@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/test';
 import { users } from '../../data/users';
+import type { Order } from '../../models/Order';
 
 test.describe('API de encomendas', () => {
   test.beforeEach(async ({ request }) => {
@@ -77,5 +78,63 @@ test.describe('API de encomendas', () => {
 
     expect(response.status()).toBe(404);
     expect(await response.json()).toEqual({ error: 'encomenda 1044 não encontrada' });
+  });
+
+  test('POST cria com 201, corpo tipado e cabeçalho Location', async ({ api, ordersApi }) => {
+    const response = await api.post('/api/orders', {
+      data: { productId: 7, quantity: 3 },
+    });
+    expect(response.status()).toBe(201);
+
+    const order = (await response.json()) as Order;
+    expect(order).toMatchObject({
+      productId: 7,
+      quantity: 3,
+      status: 'NEW',
+      total: 59.7,
+    });
+    expect(response.headers().location).toBe(`/api/orders/${order.id}`);
+
+    const deletion = await ordersApi.apagar(order.id);
+    expect(deletion.status()).toBe(204);
+  });
+
+  test('PATCH altera o estado e o GET confirma', async ({ ordersApi }) => {
+    const order = await ordersApi.criar({ productId: 42, quantity: 2 });
+
+    const patch = await ordersApi.alterar(order.id, { status: 'PAID' });
+    expect(patch.status()).toBe(200);
+
+    const response = await ordersApi.obter(order.id);
+    await expect(response).toBeOK();
+    const updatedOrder = (await response.json()) as Order;
+    expect(updatedOrder.status).toBe('PAID');
+
+    const deletion = await ordersApi.apagar(order.id);
+    expect(deletion.status()).toBe(204);
+  });
+
+  test('payload inválido responde 400', async ({ api }) => {
+    const response = await api.post('/api/orders', {
+      data: { productId: 42, quantity: 0 },
+    });
+
+    expect(response.status()).toBe(400);
+    expect(await response.json()).toEqual({
+      error: 'quantity tem de ser um inteiro entre 1 e 99',
+    });
+  });
+
+  test('cancelar duas vezes responde 409', async ({ ordersApi }) => {
+    const order = await ordersApi.criar({ productId: 42, quantity: 1 });
+
+    const firstCancel = await ordersApi.cancelar(order.id);
+    expect(firstCancel.status()).toBe(200);
+
+    const secondCancel = await ordersApi.cancelar(order.id);
+    expect(secondCancel.status()).toBe(409);
+
+    const deletion = await ordersApi.apagar(order.id);
+    expect(deletion.status()).toBe(204);
   });
 });
