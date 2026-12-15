@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../fixtures/test';
 
 test.beforeEach(async ({ page, request }) => {
   const resetResponse = await request.post('/api/reset');
@@ -42,4 +42,16 @@ test('cancelar atua só na linha da encomenda 1045', async ({ page }) => {
 
   await expect(linha.getByRole('cell').nth(4)).toHaveText('Cancelada');
   await expect(page.getByRole('row').filter({ hasText: 'Cancelada' })).toHaveCount(1);
+});
+
+test('o detalhe mostra a encomenda preparada por API', async ({ ordersApi, orderDetailPage }) => {
+  const order = await ordersApi.criar({ productId: 42, quantity: 2 });
+
+  await orderDetailPage.open(order.id);
+  await expect(orderDetailPage.heading).toHaveText(`Encomenda ${order.id}`);
+  await expect(orderDetailPage.status).toHaveText('Nova');
+  await expect(orderDetailPage.total).toHaveText('59,80 €');
+
+  const deletion = await ordersApi.apagar(order.id);
+  expect(deletion.status()).toBe(204);
 });

@@ -1,10 +1,12 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { HomePage } from '../pages/HomePage';
 import { OrdersPage } from '../pages/OrdersPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { OrderDetailPage } from '../pages/OrderDetailPage';
 import { users } from '../data/users';
+import { env } from '../config/env';
+import { OrdersClient } from '../api/OrdersClient';
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -13,6 +15,8 @@ type Fixtures = {
   checkoutPage: CheckoutPage;
   orderDetailPage: OrderDetailPage;
   loggedInPage: Page;
+  api: APIRequestContext;
+  ordersApi: OrdersClient;
 };
 
 export const test = base.extend<Fixtures>({
@@ -30,6 +34,40 @@ export const test = base.extend<Fixtures>({
   },
   orderDetailPage: async ({ page }, use) => {
     await use(new OrderDetailPage(page));
+  },
+  api: async ({ playwright }, use) => {
+    const anonymousApi = await playwright.request.newContext({ baseURL: env.baseUrl });
+    try {
+      const login = await anonymousApi.post('/api/login', {
+        data: {
+          username: users.admin.username,
+          password: users.admin.password,
+        },
+      });
+      if (!login.ok()) {
+        throw new Error(`API login falhou: ${login.status()} ${await login.text()}`);
+      }
+
+      const body: unknown = await login.json();
+      if (typeof body !== 'object' || body === null || !('token' in body) || typeof body.token !== 'string') {
+        throw new Error('API login não devolveu um token válido.');
+      }
+
+      const api = await playwright.request.newContext({
+        baseURL: env.baseUrl,
+        extraHTTPHeaders: { Authorization: `Bearer ${body.token}` },
+      });
+      try {
+        await use(api);
+      } finally {
+        await api.dispose();
+      }
+    } finally {
+      await anonymousApi.dispose();
+    }
+  },
+  ordersApi: async ({ api }, use) => {
+    await use(new OrdersClient(api));
   },
   loggedInPage: async ({ page, loginPage, homePage }, use) => {
     await loginPage.login(users.admin);
