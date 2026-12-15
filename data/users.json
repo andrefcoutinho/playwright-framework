@@ -1,0 +1,20 @@
+{
+  "admin": {
+    "username": "ana",
+    "password": "s3cret",
+    "role": "admin",
+    "name": "Ana"
+  },
+  "viewer": {
+    "username": "rui",
+    "password": "viewer123",
+    "role": "viewer",
+    "name": "Rui"
+  },
+  "guest": {
+    "username": "guest",
+    "password": "guest",
+    "role": "guest",
+    "name": "Convidado"
+  }
+}
