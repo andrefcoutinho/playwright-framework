@@ -15,7 +15,9 @@ test('a encomenda 1043 está paga', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Encomendas' }).click();
 
   const linha = page.getByRole('row').filter({ hasText: 'Encomenda 1043' });
-  await expect(linha.getByRole('cell').nth(4)).toHaveText('Paga');
+  // Frágil: depende do estado continuar na quinta coluna.
+  // await expect(linha.getByRole('cell').nth(4)).toHaveText('Paga');
+  await expect(linha.getByRole('cell', { name: 'Paga', exact: true })).toHaveText('Paga');
 });
 
 test('cancelar atua só na linha da encomenda 1045', async ({ page }) => {
