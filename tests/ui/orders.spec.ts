@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, request }) => {
+  const resetResponse = await request.post('/api/reset');
+  await expect(resetResponse).toBeOK();
+
   await page.goto('/login');
   await page.getByLabel('Utilizador').fill('ana');
   await page.getByLabel('Palavra-passe').fill('s3cret');
@@ -13,4 +16,14 @@ test('a encomenda 1043 está paga', async ({ page }) => {
 
   const linha = page.getByRole('row').filter({ hasText: 'Encomenda 1043' });
   await expect(linha.getByRole('cell').nth(4)).toHaveText('Paga');
+});
+
+test('cancelar atua só na linha da encomenda 1045', async ({ page }) => {
+  await page.goto('/encomendas');
+
+  const linha = page.getByRole('row').filter({ hasText: 'Encomenda 1045' });
+  await linha.getByRole('button', { name: 'Cancelar' }).click();
+
+  await expect(linha.getByRole('cell').nth(4)).toHaveText('Cancelada');
+  await expect(page.getByRole('row').filter({ hasText: 'Cancelada' })).toHaveCount(1);
 });
