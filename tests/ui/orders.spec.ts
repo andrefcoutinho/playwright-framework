@@ -20,6 +20,20 @@ test('a encomenda 1043 está paga', async ({ page }) => {
   await expect(linha.getByRole('cell', { name: 'Paga', exact: true })).toHaveText('Paga');
 });
 
+test('a linha mostra produto, quantidade e total', async ({ page }) => {
+  await page.goto('/encomendas');
+
+  const linha = page.getByRole('row').filter({ hasText: 'Encomenda 1043' });
+  await expect(linha.getByRole('cell')).toHaveText([
+    'Encomenda 1043',
+    'T-shirt TypeScript',
+    '1',
+    '19,90 €',
+    'Paga',
+    'Apagar',
+  ]);
+});
+
 test('cancelar atua só na linha da encomenda 1045', async ({ page }) => {
   await page.goto('/encomendas');
 
