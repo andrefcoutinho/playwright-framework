@@ -1,6 +1,14 @@
 import { test, expect } from '../../fixtures/test';
 import { users } from '../../data/users';
 
+test.use({ storageState: { cookies: [], origins: [] } });
+
+const perfis = [
+  { user: users.admin, destino: '/admin', menu: 6 },
+  { user: users.viewer, destino: '/home', menu: 4 },
+  { user: users.guest, destino: '/welcome', menu: 2 },
+];
+
 const cenariosDeErro = [
   {
     caso: 'palavra-passe errada',
@@ -36,6 +44,15 @@ test.describe('Login', () => {
     await expect(homePage.greeting).toHaveText(`Olá, ${users.admin.name}`);
     await expect(homePage.role).toHaveText(users.admin.role);
   });
+
+  for (const { user, destino, menu } of perfis) {
+    test(`login como ${user.role} vai para ${destino}`, async ({ loginPage, homePage, page }) => {
+      await loginPage.login(user);
+
+      await expect(page).toHaveURL(destino);
+      await expect(homePage.nav.items).toHaveCount(menu);
+    });
+  }
 
   for (const { caso, username, password, mensagem } of cenariosDeErro) {
     test(`login com ${caso} mostra "${mensagem}"`, async ({ loginPage, page }) => {

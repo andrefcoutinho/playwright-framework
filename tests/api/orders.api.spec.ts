@@ -28,42 +28,46 @@ test.describe('API de encomendas', () => {
     expect(missingOrder.status()).toBe(404);
   });
 
-  test('sem token a API responde 401', async ({ request }) => {
-    const response = await request.get('/api/orders');
+  test.describe('sem sessão', () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
 
-    expect(response.status()).toBe(401);
-    expect(await response.json()).toEqual({ error: 'Autenticação necessária' });
-  });
+    test('sem token a API responde 401', async ({ request }) => {
+      const response = await request.get('/api/orders');
 
-  test('com token no cabeçalho Authorization responde 200', async ({ request }) => {
-    const login = await request.post('/api/login', {
-      data: {
-        username: users.admin.username,
-        password: users.admin.password,
-      },
-    });
-    expect(login.status()).toBe(200);
-
-    const { token } = (await login.json()) as { token: string };
-    expect(token).toHaveLength(32);
-    expect(token).toMatch(/^[a-f0-9]{32}$/);
-
-    const response = await request.get('/api/orders', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    expect(response.status()).toBe(200);
-  });
-
-  test('credenciais erradas no login respondem 401', async ({ request }) => {
-    const response = await request.post('/api/login', {
-      data: {
-        username: users.admin.username,
-        password: 'errada',
-      },
+      expect(response.status()).toBe(401);
+      expect(await response.json()).toEqual({ error: 'Autenticação necessária' });
     });
 
-    expect(response.status()).toBe(401);
-    expect(await response.json()).toEqual({ error: 'Credenciais inválidas' });
+    test('com token no cabeçalho Authorization responde 200', async ({ request }) => {
+      const login = await request.post('/api/login', {
+        data: {
+          username: users.admin.username,
+          password: users.admin.password,
+        },
+      });
+      expect(login.status()).toBe(200);
+
+      const { token } = (await login.json()) as { token: string };
+      expect(token).toHaveLength(32);
+      expect(token).toMatch(/^[a-f0-9]{32}$/);
+
+      const response = await request.get('/api/orders', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(response.status()).toBe(200);
+    });
+
+    test('credenciais erradas no login respondem 401', async ({ request }) => {
+      const response = await request.post('/api/login', {
+        data: {
+          username: users.admin.username,
+          password: 'errada',
+        },
+      });
+
+      expect(response.status()).toBe(401);
+      expect(await response.json()).toEqual({ error: 'Credenciais inválidas' });
+    });
   });
 
   test('um id inexistente responde 404 com mensagem', async ({ ordersApi }) => {

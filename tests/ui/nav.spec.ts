@@ -1,5 +1,7 @@
 import { test, expect } from '../../fixtures/test';
 
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('Menu de navegação', () => {
   test('o menu leva às encomendas', async ({ loggedInPage, ordersPage }) => {
     await ordersPage.nav.abrir('Encomendas');

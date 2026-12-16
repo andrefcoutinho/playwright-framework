@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('Página inicial', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');

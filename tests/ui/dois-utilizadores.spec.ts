@@ -1,8 +1,14 @@
 import { test, expect } from '@playwright/test';
 
 test('dois utilizadores no mesmo teste, cada um com a sua sessão', async ({ browser }) => {
-  const contextoAna = await browser.newContext({ baseURL: 'http://localhost:3000' });
-  const contextoRui = await browser.newContext({ baseURL: 'http://localhost:3000' });
+  const contextoAna = await browser.newContext({
+    baseURL: 'http://localhost:3000',
+    storageState: { cookies: [], origins: [] },
+  });
+  const contextoRui = await browser.newContext({
+    baseURL: 'http://localhost:3000',
+    storageState: { cookies: [], origins: [] },
+  });
 
   try {
     const paginaAna = await contextoAna.newPage();

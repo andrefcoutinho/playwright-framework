@@ -1,12 +1,10 @@
 import { test, expect } from '../../fixtures/test';
-import { users } from '../../data/users';
 
 test.describe('Nova encomenda', () => {
-  test.beforeEach(async ({ request, loginPage, checkoutPage }) => {
+  test.beforeEach(async ({ request, checkoutPage }) => {
     const resetResponse = await request.post('/api/reset');
     await expect(resetResponse).toBeOK();
 
-    await loginPage.login(users.admin);
     await checkoutPage.open();
   });
 

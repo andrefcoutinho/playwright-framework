@@ -1,18 +1,12 @@
 import { test, expect } from '../../fixtures/test';
 
-test.beforeEach(async ({ page, request }) => {
+test.beforeEach(async ({ request }) => {
   const resetResponse = await request.post('/api/reset');
   await expect(resetResponse).toBeOK();
-
-  await page.goto('/login');
-  await page.getByLabel('Utilizador').fill('ana');
-  await page.getByLabel('Palavra-passe').fill('s3cret');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Ana' })).toBeVisible();
 });
 
 test('a encomenda 1043 está paga', async ({ page }) => {
-  await page.getByRole('menuitem', { name: 'Encomendas' }).click();
+  await page.goto('/encomendas');
 
   const linha = page.getByRole('row').filter({ hasText: 'Encomenda 1043' });
   // Frágil: depende do estado continuar na quinta coluna.

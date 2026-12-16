@@ -1,14 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test.beforeEach(async ({ page, request }) => {
+test.beforeEach(async ({ request }) => {
   const resetResponse = await request.post('/api/reset');
   await expect(resetResponse).toBeOK();
-
-  await page.goto('/login');
-  await page.getByLabel('Utilizador').fill('ana');
-  await page.getByLabel('Palavra-passe').fill('s3cret');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Ana' })).toBeVisible();
 });
 
 test('aceitar o diálogo apaga a encomenda', async ({ page }) => {

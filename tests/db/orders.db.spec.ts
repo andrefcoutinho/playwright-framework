@@ -1,6 +1,5 @@
 import type { RowDataPacket } from 'mysql2/promise';
 import { test, expect } from '../../fixtures/test';
-import { users } from '../../data/users';
 import type { Order } from '../../models/Order';
 
 interface OrderRow extends RowDataPacket {
@@ -30,10 +29,9 @@ test.describe('Base de dados', () => {
     expect(rows[0].email).toBe('ana@loja.pt');
   });
 
-  test('cancelamento gravado: UI, API e DB concordam', async ({ loginPage, orderDetailPage, ordersApi, db }) => {
+  test('cancelamento gravado: UI, API e DB concordam', async ({ orderDetailPage, ordersApi, db }) => {
     const order = await ordersApi.criar({ productId: 42, quantity: 2 });
 
-    await loginPage.login(users.admin);
     await orderDetailPage.open(order.id);
     await orderDetailPage.cancel();
     await expect(orderDetailPage.status).toHaveText('Cancelada');

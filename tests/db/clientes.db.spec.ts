@@ -1,6 +1,8 @@
 import type { RowDataPacket } from 'mysql2/promise';
 import { test, expect } from '../../fixtures/test';
 
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('Cliente semeado por SQL', () => {
   test('o cliente vê só as suas encomendas', async ({ customer, loginPage, homePage, ordersPage }) => {
     await loginPage.login(customer);
