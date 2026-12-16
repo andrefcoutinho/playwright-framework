@@ -7,8 +7,16 @@ import { OrderDetailPage } from '../pages/OrderDetailPage';
 import { users } from '../data/users';
 import { env } from '../config/env';
 import { OrdersClient } from '../api/OrdersClient';
-import type { Pool } from 'mysql2/promise';
+import type { Pool, ResultSetHeader } from 'mysql2/promise';
 import { createPool } from '../db/db';
+
+export interface Customer {
+  id: number;
+  username: string;
+  password: string;
+  name: string;
+  orderId: number;
+}
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -19,11 +27,13 @@ type Fixtures = {
   loggedInPage: Page;
   api: APIRequestContext;
   ordersApi: OrdersClient;
+  customer: Customer;
 };
 
 type WorkerFixtures = {
   apiToken: string;
   db: Pool;
+  seedDb: Pool;
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
@@ -75,6 +85,36 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       await pool.end();
     }
   }, { scope: 'worker' }],
+  seedDb: [async ({}, use) => {
+    const pool = createPool('dados');
+    await use(pool);
+    await pool.end();
+  }, { scope: 'worker' }],
+  customer: async ({ seedDb }, use, testInfo) => {
+    const username = `qa_${testInfo.testId}`;
+    const password = 'teste123';
+    const name = 'Cliente de teste';
+
+    const [user] = await seedDb.execute<ResultSetHeader>(
+      'INSERT INTO users (username, password, role, name, email) VALUES (?, ?, ?, ?, ?)',
+      [username, password, 'viewer', name, `${username}@exemplo.pt`],
+    );
+    const id = user.insertId;
+
+    const [order] = await seedDb.execute<ResultSetHeader>(
+      'INSERT INTO orders (user_id, product_id, quantity, total, status) VALUES (?, ?, ?, ?, ?)',
+      [id, 42, 1, 29.9, 'NEW'],
+    );
+
+    await use({ id, username, password, name, orderId: order.insertId });
+
+    await seedDb.execute(
+      'DELETE FROM order_events WHERE order_id IN (SELECT id FROM orders WHERE user_id = ?)',
+      [id],
+    );
+    await seedDb.execute('DELETE FROM orders WHERE user_id = ?', [id]);
+    await seedDb.execute('DELETE FROM users WHERE id = ?', [id]);
+  },
   api: async ({ playwright, apiToken }, use) => {
     const api = await playwright.request.newContext({
       baseURL: env.baseUrl,

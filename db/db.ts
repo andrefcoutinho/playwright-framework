@@ -9,13 +9,14 @@ function obrigatoria(nome: string): string {
   return valor;
 }
 
-export function createPool(): Pool {
+export function createPool(perfil: 'leitura' | 'dados' = 'leitura'): Pool {
+  const prefixo = perfil === 'leitura' ? 'DB' : 'DB_SEED';
   return mysql.createPool({
     host: env.db.host,
     port: env.db.port,
     database: env.db.database,
-    user: obrigatoria('DB_USER'),
-    password: obrigatoria('DB_PASSWORD'),
+    user: obrigatoria(`${prefixo}_USER`),
+    password: obrigatoria(`${prefixo}_PASSWORD`),
     connectionLimit: 2,
     allowPublicKeyRetrieval: true,
   });
