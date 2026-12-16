@@ -17,4 +17,12 @@ if (!chosen) {
   throw new Error(`TEST_ENV desconhecido: "${name}". Valores válidos: ${Object.keys(envs).join(', ')}`);
 }
 
-export const env: EnvConfig = chosen;
+export const env: EnvConfig = {
+  ...chosen,
+  baseUrl: process.env.BASE_URL || chosen.baseUrl,
+  db: {
+    ...chosen.db,
+    host: process.env.DB_HOST || chosen.db.host,
+    port: Number(process.env.DB_PORT) || chosen.db.port,
+  },
+};

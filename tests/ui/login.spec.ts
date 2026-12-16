@@ -37,7 +37,7 @@ const cenariosDeErro = [
 ];
 
 test.describe('Login', () => {
-  test('login válido mostra a saudação', async ({ loginPage, homePage, page }) => {
+  test('login válido mostra a saudação', { tag: '@smoke' }, async ({ loginPage, homePage, page }) => {
     await loginPage.login(users.admin);
 
     await expect(page).toHaveURL('/admin');
