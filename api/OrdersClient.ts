@@ -17,6 +17,10 @@ export class OrdersClient {
     return this.api.get(`/api/orders/${id}`);
   }
 
+  listar(): Promise<APIResponse> {
+    return this.api.get('/api/orders');
+  }
+
   alterar(id: number, dados: OrderPatch): Promise<APIResponse> {
     return this.api.patch(`/api/orders/${id}`, { data: dados });
   }

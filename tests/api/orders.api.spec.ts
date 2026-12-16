@@ -137,4 +137,35 @@ test.describe('API de encomendas', () => {
     const deletion = await ordersApi.apagar(order.id);
     expect(deletion.status()).toBe(204);
   });
+
+  test('contrato: a forma de cada encomenda da lista', async ({ ordersApi }) => {
+    const order = await ordersApi.criar({ productId: 42, quantity: 2 });
+
+    const response = await ordersApi.listar();
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+
+    const lista = (await response.json()) as Order[];
+    expect(lista.length).toBeGreaterThan(0);
+
+    expect(lista[0]).toEqual({
+      id: expect.any(Number),
+      userId: expect.any(Number),
+      productId: expect.any(Number),
+      productName: expect.any(String),
+      quantity: expect.any(Number),
+      total: expect.any(Number),
+      status: expect.stringMatching(/^(NEW|PAID|CANCELLED)$/),
+      createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+    });
+
+    expect(lista.find((item) => item.id === order.id)).toMatchObject({
+      id: order.id,
+      status: 'NEW',
+      total: 59.8,
+    });
+
+    const deletion = await ordersApi.apagar(order.id);
+    expect(deletion.status()).toBe(204);
+  });
 });
