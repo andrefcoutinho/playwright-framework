@@ -1,7 +1,7 @@
 pipeline {
   agent {
     docker {
-      image 'mcr.microsoft.com/playwright:v1.66.0-noble'
+      image 'node:22-bookworm'
       args '--ipc=host'
     }
   }
@@ -20,6 +20,7 @@ pipeline {
     stage('Instalar') {
       steps {
         sh 'npm ci'
+        sh 'npx playwright install --with-deps chromium'
       }
     }
     stage('Testar') {
