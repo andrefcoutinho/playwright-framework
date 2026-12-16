@@ -7,5 +7,5 @@ setup('autenticar', async ({ page }) => {
   await new LoginPage(page).login(users.admin);
   await expect(new HomePage(page).greeting).toHaveText(`Olá, ${users.admin.name}`);
 
-  await page.context().storageState({ path: '.auth/user.json' });
+  await page.context().storageState({ path: '.auth/admin.json' });
 });

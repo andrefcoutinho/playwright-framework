@@ -43,13 +43,25 @@ export default defineConfig({
     {
       name: 'chromium',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Chrome'], storageState: '.auth/user.json' },
+      use: { ...devices['Desktop Chrome'], storageState: '.auth/admin.json' },
     },
 
     {
       name: 'firefox',
       dependencies: ['setup'],
-      use: { ...devices['Desktop Firefox'], storageState: '.auth/user.json' },
+      use: { ...devices['Desktop Firefox'], storageState: '.auth/admin.json' },
+    },
+    {
+      name: 'mobile',
+      dependencies: ['setup'],
+      grep: /@mobile/,
+      use: { ...devices['Pixel 7'], storageState: '.auth/admin.json' },
+    },
+    {
+      name: 'iphone',
+      dependencies: ['setup'],
+      grep: /@mobile/,
+      use: { ...devices['iPhone 16'], storageState: '.auth/admin.json' },
     },
     // {
     //   name: 'webkit',
