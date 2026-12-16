@@ -7,6 +7,8 @@ import { OrderDetailPage } from '../pages/OrderDetailPage';
 import { users } from '../data/users';
 import { env } from '../config/env';
 import { OrdersClient } from '../api/OrdersClient';
+import type { Pool } from 'mysql2/promise';
+import { createPool } from '../db/db';
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -21,6 +23,7 @@ type Fixtures = {
 
 type WorkerFixtures = {
   apiToken: string;
+  db: Pool;
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
@@ -63,6 +66,14 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       await anonymousApi.dispose();
     }
     await use(token);
+  }, { scope: 'worker' }],
+  db: [async ({}, use) => {
+    const pool = createPool();
+    try {
+      await use(pool);
+    } finally {
+      await pool.end();
+    }
   }, { scope: 'worker' }],
   api: async ({ playwright, apiToken }, use) => {
     const api = await playwright.request.newContext({
